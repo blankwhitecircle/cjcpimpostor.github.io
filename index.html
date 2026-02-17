@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impostor Game</title>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-sizing: border-box;
+        }
+        #container {
+            background-color: rgba(255, 255, 255, 0.98);
+            padding: 32px 28px;
+            border-radius: 28px;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.18), 0 0 0 1px rgba(255,255,255,0.8);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            margin-bottom: 24px;
+            color: #2d3748;
+            font-weight: 800;
+            letter-spacing: 1px;
+            font-size: 32px;
+            padding-bottom: 12px;
+        }
+        h2 {
+            font-size: 20px;
+            color: #2d3748;
+            margin: 20px 0 10px;
+            font-weight: 600;
+        }
+        h3 {
+            font-size: 18px;
+            color: #4a5568;
+            margin: 16px 0 8px;
+            font-weight: 600;
+        }
+        label {
+            display: block;
+            font-size: 14px;
+            color: #2d3748;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            margin: 8px 0 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 16px;
+            background: white;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            font-size: 14px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(66,153,225,0.15);
+        }
+        button {
+            background-color: #667eea;
+            color: white;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 12px 0 8px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+            width: 100%;
+            font-family: inherit;
+        }
+        button:hover {
+            background-color: #5568d3;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        button:disabled {
+            background-color: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.6;
+        }
+        .hidden {
+            display: none;
+        }
+        
+        /* ---------- COMPACT TAP TO REVEAL ---------- */
+        .reveal-tap-area {
+            background: #667eea;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 16px 0 20px;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+        .reveal-tap-area:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .tap-instruction {
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .tap-instruction small {
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.85);
+            margin-left: 8px;
+            text-transform: none;
+        }
+        
+        /* Role content */
+        .role-content-compact {
+            width: 100%;
+            padding: 4px 0;
+        }
+        .crew-display {
+            background: #d4fc79;
+            border-radius: 12px;
+            padding: 24px 20px;
+            text-align: left;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .impostor-display {
+            background: #ffd89b;
+            border-radius: 12px;
+            padding: 24px 20px;
+            text-align: left;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .role-badge {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(0,0,0,0.5);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .role-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+        .crew-title { color: #2d5016; }
+        .impostor-title { color: #8b4513; }
+        .secret-pill {
+            background: #2d5016;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-top: 12px;
+            font-family: 'SF Mono', 'Courier New', monospace;
+        }
+        .impostor-message {
+            font-size: 16px;
+            color: #8b4513;
+            background: rgba(255,255,255,0.5);
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+        #player-turn {
+            font-size: 20px;
+            margin: 0 0 16px 0;
+            color: #2d3748;
+            font-weight: 700;
+            background: #e2e8f0;
+            padding: 12px 20px;
+            border-radius: 8px;
+        }
+        
+        /* ---------- DEV TOOLS SECTION ---------- */
+        .dev-tools {
+            background: #2d3748;
+            color: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 30px 0 10px;
+            text-align: left;
+        }
+        .dev-tools h3 {
+            color: #f7fafc;
+            margin-top: 0;
+        }
+        .dev-tools p {
+            color: #e2e8f0;  /* light gray, visible on dark background */
+        }
+        .dev-tools input,
+        .dev-tools select,
+        .dev-tools textarea {
+            color: #1a202c;  /* BLACK text */
+            background: white;
+            border: 1px solid #cbd5e0;
+        }
+        .dev-tools button {
+            background: #48bb78;
+            box-shadow: 0 4px 0 #2f855a;
+            color: white;  /* button text stays white */
+        }
+        .dev-tools button:hover {
+            background: #38a169;
+        }
+        .code-output {
+            background: #1a202c;
+            color: #cbd5e0;  /* light gray code output */
+            padding: 16px;
+            border-radius: 12px;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            border: 1px solid #4a5568;
+            margin-top: 12px;
+        }
+
+        .impostor-selector {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 20px 0 8px;
+            flex-wrap: wrap;
+        }
+        .impostor-selector label {
+            font-size: 14px;
+            color: #2d3748;
+            font-weight: 600;
+            flex: 0 0 auto;
+        }
+        #impostor-count {
+            flex: 1;
+            min-width: 100px;
+        }
+        .hint {
+            font-size: 14px;
+            color: #4a5568;
+            margin: 0 0 16px;
+            font-style: normal;
+            background: #fefcbf;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+        #reveal-word, #reveal-impostor {
+            font-size: 18px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+        #reveal-impostor {
+            background: #fed7d7;
+        }
+        .next-button {
+            margin-top: 8px;
+            background-color: #4a5568;
+        }
+        .flex-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+    </style>
+</head>
+<body>
+    <div id="container">
+        <h1>IMPOSTOR GAME</h1>
+        
+        <!-- ========== START SCREEN ========= -->
+        <div id="start-screen">
+            <label for="category">Category</label>
+            <select id="category">
+                <option value="Clash Royale">Clash Royale</option>
+                <option value="Foods">Foods</option>
+                <option value="Drinks">Drinks  </option>
+                <option value="Creatures">Creatures</option>
+                <!-- dynamically added categories appear here -->
+            </select>
+            
+            <label for="players">Player Names (comma separated)</label>
+            <input type="text" id="players" placeholder="Alice, Bob, Charlie, Diana" value="Alice, Bob, Charlie, Diana">
+
+            <div class="impostor-selector">
+                <label for="impostor-count">Number of Impostors</label>
+                <select id="impostor-count">
+                    <option value="1">1 impostor</option>
+                    <option value="2" selected>2 impostors</option>
+                    <option value="3">3 impostors</option>
+                    <option value="4">4 impostors</option>
+                    <option value="5">5 impostors</option>
+                </select>
+            </div>
+            <div class="hint">Maximum is half the players. Automatically adjusted.</div>
+            
+            <button id="start-button">Start Game</button>
+            
+            <!-- ===== DEV TOOLS: Generate category code from terms ===== -->
+            <div class="dev-tools">
+                <h3>DEVELOPER TOOLS</h3>
+                <p style="color: #e2e8f0; font-size: 14px; margin-bottom: 16px;">
+                    Enter multiple terms separated by commas to generate a new category code snippet.
+                </p>
+                <textarea id="terms-input" placeholder="Wizard, Giant, Valkyrie, Hog Rider, Pekka"></textarea>
+                <button id="generate-code-button">GENERATE CATEGORY CODE</button>
+                <div id="code-output" class="code-output hidden">
+                    /* Code will appear here */
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== ROLE VIEWING SCREEN ========= -->
+        <div id="role-screen" class="hidden">
+            <p id="player-turn" style="flex:1;"></p>
+            
+            <!-- Tap reveal area -->
+            <div id="reveal-tap-area" class="reveal-tap-area">
+                <div id="tap-instruction" class="tap-instruction">
+                    Tap to Reveal Role
+                </div>
+                <div id="role-content-compact" class="role-content-compact hidden"></div>
+            </div>
+            
+            <button id="next-button" class="next-button" disabled style="background-color: #718096;">Next Player</button>
+        </div>
+        
+        <!-- ========== GAME SCREEN (DISCUSSION) ========= -->
+        <div id="game-screen" class="hidden">
+            <h2 style="font-size:24px; font-weight:700; color:#2d3748; margin:0 0 20px;">Discussion Time</h2>
+            
+            <div style="background: #edf2f7; padding: 24px; border-radius: 12px; margin-bottom: 24px;">
+                <p style="margin:0 0 16px; font-size:16px; color:#4a5568; line-height:1.6;">Talk about the secret word without revealing it directly. Try to identify the impostors!</p>
+                <div style="background: white; padding:16px 20px; border-radius: 8px; text-align:center;">
+                    <div style="font-size:13px; color:#718096; font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Players</div>
+                    <div id="player-list" style="font-weight:600; color:#2d3748; font-size:16px; line-height:1.8;"></div>
+                </div>
+            </div>
+            
+            <button id="reveal-button" style="background-color:#e53e3e;">Reveal Secret Word</button>
+        </div>
+        
+        <!-- ========== REVEAL SCREEN (END GAME) ========= -->
+        <div id="reveal-screen" class="hidden">
+            <p id="reveal-word"></p>
+            <p id="reveal-impostor"></p>
+            <button id="new-game-button">New Game</button>
+        </div>
+    </div>
+
+    <script>
+        // ====================  COMPLETE CLASH ROYALE CATEGORY ====================
+        // FIXED: The key matches exactly what's in the dropdown value
+        const categories = {
+            "Clash Royale": [
+                "Skeletons", "Electro Spirit", "Fire Spirit", "Ice Spirit", "Goblins", 
+                "Spear Goblins", "Bomber", "Bats", "Zap", "Giant Snowball", 
+                "Berserker", "Archers", "Arrows", "Knight", "Minions", 
+                "Cannon", "Goblin Gang", "Skeleton Barrel", "Firecracker", 
+                "Royal Delivery", "Skeleton Dragons", "Mortar", "Tesla", 
+                "Barbarians", "Minion Horde", "Rascals", "Royal Giant", 
+                "Elite Barbarians", "Royal Recruits", "Tower Princess",
+                "Heal Spirit", "Ice Golem", "Suspicious Bush", "Tombstone", 
+                "Mega Minion", "Dart Goblin", "Earthquake", "Elixir Golem", 
+                "Fireball", "Mini P.E.K.K.A.", "Musketeer", "Goblin Cage", 
+                "Goblin Hut", "Valkyrie", "Battle Ram", "Bomb Tower", 
+                "Flying Machine", "Hog Rider", "Battle Healer", "Furnace", 
+                "Zappies", "Goblin Demolisher", "Giant", "Inferno Tower", 
+                "Wizard", "Royal Hogs", "Rocket", "Barbarian Hut", 
+                "Elixir Collector", "Three Musketeers",
+                "Mirror", "Barbarian Barrel", "Wall Breakers", "Goblin Curse", 
+                "Rage", "Goblin Barrel", "Guards", "Skeleton Army", "Clone", 
+                "Tornado", "Void", "Baby Dragon", "Dark Prince", "Freeze", 
+                "Poison", "Rune Giant", "Hunter", "Goblin Drill", "Witch", 
+                "Balloon", "Prince", "Electro Dragon", "Bowler", "Executioner", 
+                "Cannon Cart", "Giant Skeleton", "Lightning", "Goblin Giant", 
+                "X-Bow", "P.E.K.K.A.", "Electro Giant", "Golem", "Cannoneer", 
+                "Vines",
+                "The Log", "Miner", "Princess", "Ice Wizard", "Royal Ghost", 
+                "Bandit", "Fisherman", "Electro Wizard", "Inferno Dragon", 
+                "Phoenix", "Magic Archer", "Lumberjack", "Night Witch", 
+                "Mother Witch", "Ram Rider", "Graveyard", "Goblin Machine", 
+                "Sparky", "Spirit Empress", "Mega Knight", "Lava Hound", 
+                "Dagger Duchess", "Royal Chef",
+                "Little Prince", "Golden Knight", "Skeleton King", 
+                "Mighty Miner", "Archer Queen", "Goblinstein", "Monk", 
+                "Boss Bandit"
+            ],
+            "Foods": [
+                "burger", "fries", "pizza", "taco", "hot dog",
+                "nuggets", "milkshake", "donut", "burrito", "ice cream",
+                "cake", "cookie", "brownie", "pie", "cupcake",
+                "chocolate", "pudding", "cheesecake", "sushi", "ramen",
+                "curry", "pasta", "steak", "salad", "pancake",
+                "sandwich", "fried chicken", "lasagna", "dumpling", "croissant",
+                "waffle", "bagel", "muffin", "pretzel", "nachos",
+                "chips", "popcorn", "chicken wings", "ribs", "bacon",
+                "sausage", "meatballs", "mac and cheese", "grilled cheese", "soup",
+                "chili", "garlic bread", "spring rolls", "fried rice", "egg rolls",
+                "peanut butter", "jelly", "honey", "syrup", "butter",
+                "cheese", "yogurt", "oatmeal", "cereal", "toast",
+                "eggs", "scrambled eggs", "omelet", "french toast", "hash browns",
+                "cinnamon roll", "smoothie", "coffee", "hot chocolate", "tea",
+                "lemonade", "soda", "juice", "apple", "banana",
+                "orange", "strawberry", "grape", "pineapple", "mango",
+                "watermelon", "cherry", "blueberry", "peach", "pear",
+                "coconut", "lemon", "carrot", "broccoli", "tomato",
+                "lettuce", "potato", "onion", "pepper", "mushroom",
+                "corn", "cucumber", "spinach", "peas", "chicken",
+                "beef", "pork", "turkey", "salmon", "tuna",
+                "shrimp", "fish", "spaghetti", "macaroni", "bread",
+                "rice", "noodles", "tortilla", "wrap", "quesadilla",
+                "guacamole", "salsa", "ham", "lobster", "crab",
+                "chicken breast", "pork chop", "lamb", "meatloaf", "roast beef",
+                "brisket", "pulled pork", "beans", "green beans", "baked beans",
+                "avocado", "cauliflower", "zucchini", "eggplant", "celery",
+                "pumpkin", "cabbage", "radish", "beets", "pickles",
+                "olives", "kiwi", "melon", "cantaloupe", "lime",
+                "grapefruit", "plum", "apricot", "fig", "dates",
+                "raisins", "cranberry", "raspberry", "blackberry", "papaya",
+                "guava", "lychee", "dragon fruit", "ketchup", "mustard",
+                "mayo", "ranch", "bbq sauce", "soy sauce", "hot sauce",
+                "vinegar", "oil", "salt", "sugar", "crackers",
+                "gummy bears", "lollipop", "marshmallow", "caramel", "fudge",
+                "toffee", "popsicle", "sorbet", "gelato", "frozen yogurt",
+                "whipped cream", "cream cheese", "sour cream", "cottage cheese", "mozzarella",
+                "cheddar", "parmesan", "feta", "brie", "swiss cheese",
+                "milk", "cream", "condensed milk", "buttermilk", "almond milk",
+                "coconut milk", "protein shake", "energy drink", "iced tea", "iced coffee",
+                "espresso", "cappuccino", "latte", "mocha", "frappuccino",
+                "fruit punch", "float", "slushie", "boba tea",
+                "apple pie", "cherry pie", "pumpkin pie", "pecan pie", "blueberry pie",
+                "apple tart", "carrot cake", "red velvet cake", "chocolate cake",
+                "vanilla cake", "sponge cake", "pound cake", "layer cake", "tiramisu",
+                "eclair", "churros", "funnel cake", "cotton candy", "snow cone",
+                "candy"
+                ],
+            "Drinks": [
+                // Sodas/Soft Drinks
+                "coca-cola",
+                "coke",
+                "pepsi",
+                "sprite",
+                "fanta",
+                "orange fanta",
+                "grape fanta",
+                "dr pepper",
+                "mountain dew",
+                "7up",
+                "root beer",
+                "ginger ale",
+                "cream soda",
+                "orange soda",
+                "grape soda",
+                "cherry coke",
+                "vanilla coke",
+                "diet coke",
+                "diet pepsi",
+                
+                // Juices
+                "orange juice",
+                "apple juice",
+                "grape juice",
+                "cranberry juice",
+                "pineapple juice",
+                "lemonade",
+                "pink lemonade",
+                "fruit punch",
+                "sunny d",
+                "capri sun",
+                "hi-c",
+                "hawaiian punch",
+                "kool-aid",
+                
+                // Sports/Energy Drinks
+                "gatorade",
+                "powerade",
+                "prime",
+                "red bull",
+                "monster",
+                "vitaminwater",
+                
+                // Milk & Chocolate Drinks
+                "milk",
+                "chocolate milk",
+                "strawberry milk",
+                "nesquik",
+                "yoo-hoo",
+                "hot chocolate",
+                
+                // Tea & Coffee
+                "iced tea",
+                "sweet tea",
+                "arizona tea",
+                "snapple",
+                "coffee",
+                "iced coffee",
+                
+                // Water
+                "water",
+                "sparkling water",
+                
+                // Frozen/Special Drinks
+                "slurpee",
+                "icee",
+                "milkshake",
+                "smoothie",
+                "frappuccino",
+                "bubble tea"
+                ],
+            "Creatures": [
+                // Pets/Domestic
+                "dog",
+                "cat",
+                "hamster",
+                "guinea pig",
+                "rabbit",
+                "goldfish",
+                "bird",
+                "parrot",
+                "horse",
+                "cow",
+                "pig",
+                "chicken",
+                "duck",
+                "goat",
+                "sheep",
+                
+                // Wild Mammals
+                "lion",
+                "tiger",
+                "bear",
+                "wolf",
+                "fox",
+                "deer",
+                "elephant",
+                "giraffe",
+                "zebra",
+                "monkey",
+                "gorilla",
+                "chimpanzee",
+                "panda",
+                "koala",
+                "kangaroo",
+                "raccoon",
+                "squirrel",
+                "mouse",
+                "rat",
+                "beaver",
+                "otter",
+                "seal",
+                "walrus",
+                "polar bear",
+                "grizzly bear",
+                "leopard",
+                "cheetah",
+                "jaguar",
+                "rhinoceros",
+                "hippopotamus",
+                "camel",
+                "llama",
+                "moose",
+                "bat",
+                "skunk",
+                "porcupine",
+                "hedgehog",
+                
+                // Ocean/Water Animals
+                "whale",
+                "dolphin",
+                "shark",
+                "octopus",
+                "jellyfish",
+                "starfish",
+                "crab",
+                "lobster",
+                "shrimp",
+                "seahorse",
+                "stingray",
+                "clownfish",
+                "sea turtle",
+                "penguin",
+                
+                // Birds
+                "eagle",
+                "hawk",
+                "owl",
+                "peacock",
+                "flamingo",
+                "pelican",
+                "swan",
+                "pigeon",
+                "crow",
+                "raven",
+                "seagull",
+                "hummingbird",
+                "woodpecker",
+                "ostrich",
+                
+                // Reptiles/Amphibians
+                "snake",
+                "lizard",
+                "turtle",
+                "tortoise",
+                "alligator",
+                "crocodile",
+                "frog",
+                "toad",
+                "chameleon",
+                "iguana",
+                
+                // Insects/Bugs
+                "butterfly",
+                "bee",
+                "ant",
+                "spider",
+                "ladybug",
+                "grasshopper",
+                "dragonfly",
+                "mosquito",
+                "fly",
+                "caterpillar",
+                "beetle",
+                "cricket",
+                "scorpion",
+                
+                // Mythical Creatures
+                "dragon",
+                "unicorn",
+                "phoenix",
+                "mermaid",
+                "fairy",
+                "elf",
+                "goblin",
+                "troll",
+                "ogre",
+                "giant",
+                "dwarf",
+                "centaur",
+                "minotaur",
+                "pegasus",
+                "griffin",
+                "werewolf",
+                "vampire",
+                "zombie",
+                "ghost",
+                "witch",
+                "wizard",
+                "genie",
+                "yeti",
+                "bigfoot",
+                "loch ness monster",
+                "kraken",
+                "hydra",
+                "cerberus",
+                "basilisk",
+                "cyclops"
+                ]
+        };
+
+        // ---------- GAME STATE ----------
+        let players = [];
+        let impostorIndices = [];
+        let secretWord = '';
+        let currentPlayerIndex = 0;
+        let selectedCategory = '';
+        let requestedImpostors = 2;
+        let isRoleRevealed = false;
+        
+        // DOM elements
+        const startScreen = document.getElementById('start-screen');
+        const roleScreen = document.getElementById('role-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const revealScreen = document.getElementById('reveal-screen');
+
+        const startButton = document.getElementById('start-button');
+        const nextButton = document.getElementById('next-button');
+        const revealButton = document.getElementById('reveal-button');
+        const newGameButton = document.getElementById('new-game-button');
+        const impostorSelect = document.getElementById('impostor-count');
+
+        // Tap reveal
+        const revealTapArea = document.getElementById('reveal-tap-area');
+        const tapInstruction = document.getElementById('tap-instruction');
+        const roleContentCompact = document.getElementById('role-content-compact');
+
+        // Dev tools
+        const termsInput = document.getElementById('terms-input');
+        const generateCodeButton = document.getElementById('generate-code-button');
+        const codeOutput = document.getElementById('code-output');
+        
+        // ---------- DEV TOOLS: Generate category code ----------
+        if (generateCodeButton) {
+            generateCodeButton.addEventListener('click', function() {
+                const input = termsInput.value.trim();
+                if (input === '') {
+                    alert('Enter at least one term.');
+                    return;
+                }
+                const terms = input.split(',').map(t => t.trim()).filter(t => t !== '');
+                const uniqueTerms = [...new Set(terms)];
+                
+                let codeString = '// Add this to your categories object:\n';
+                codeString += '"Custom Category": [\n';
+                uniqueTerms.forEach((term, index) => {
+                    codeString += `    "${term}"${index < uniqueTerms.length - 1 ? ',' : ''}\n`;
+                });
+                codeString += ']';
+                
+                codeOutput.textContent = codeString;
+                codeOutput.classList.remove('hidden');
+            });
+        }
+
+        // ---------- TAP TO REVEAL ----------
+        if (revealTapArea) {
+            revealTapArea.addEventListener('click', function() {
+                if (!isRoleRevealed) {
+                    revealRole();
+                }
+            });
+        }
+
+        function revealRole() {
+            if (isRoleRevealed) return;
+            
+            tapInstruction.classList.add('hidden');
+            roleContentCompact.classList.remove('hidden');
+            
+            const isImpostor = impostorIndices.includes(currentPlayerIndex);
+            let html = '';
+            
+            if (isImpostor) {
+                html = `
+                    <div class="impostor-display">
+                        <div class="role-badge">SECRET ROLE</div>
+                        <div class="role-title impostor-title">IMPOSTOR</div>
+                        <div class="impostor-message">You do not know the secret word.</div>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="crew-display">
+                        <div class="role-badge">SECRET ROLE</div>
+                        <div class="role-title crew-title">NOT IMPOSTOR</div>
+                        <div style="font-size: 15px; color: #4a5568; font-weight: 500; margin-top: 4px;">secret word</div>
+                        <div class="secret-pill">${secretWord}</div>
+                    </div>
+                `;
+            }
+            
+            roleContentCompact.innerHTML = html;
+            isRoleRevealed = true;
+            nextButton.disabled = false;
+        }
+
+        // ---------- GAME LOGIC - FIXED: Category key matches exactly ----------
+        function startGame() {
+            console.log('Starting game...');
+            
+            // FIXED: Get the category value directly - it's "Clash Royale"
+            selectedCategory = document.getElementById('category').value;
+            console.log('Selected category:', selectedCategory);
+            
+            const playerInput = document.getElementById('players').value.trim();
+            if (playerInput === '') {
+                alert('Please enter at least two player names.');
+                return;
+            }
+            
+            players = playerInput.split(',').map(name => name.trim()).filter(name => name !== '');
+            if (players.length < 2) {
+                alert('Need at least two players.');
+                return;
+            }
+            console.log('Players:', players);
+
+            // Impostor count
+            let desired = parseInt(impostorSelect.value, 10);
+            const maxImpostors = Math.floor(players.length / 2);
+            if (desired > maxImpostors) desired = maxImpostors;
+            if (desired < 1) desired = 1;
+            requestedImpostors = desired;
+            console.log('Impostors:', requestedImpostors);
+
+            // FIXED: Make sure we have the category
+            if (!categories[selectedCategory]) {
+                console.error('Category not found:', selectedCategory);
+                alert('Category not found. Using default.');
+                selectedCategory = "Clash Royale";
+            }
+            
+            // Secret word
+            const words = categories[selectedCategory];
+            secretWord = words[Math.floor(Math.random() * words.length)];
+            console.log('Secret word:', secretWord);
+
+            // Impostor indices
+            impostorIndices = [];
+            while (impostorIndices.length < requestedImpostors) {
+                const randIndex = Math.floor(Math.random() * players.length);
+                if (!impostorIndices.includes(randIndex)) {
+                    impostorIndices.push(randIndex);
+                }
+            }
+            console.log('Impostor indices:', impostorIndices);
+
+            // Reset to first player
+            currentPlayerIndex = 0;
+            showRoleScreen();
+        }
+
+        function showRoleScreen() {
+            startScreen.classList.add('hidden');
+            roleScreen.classList.remove('hidden');
+            gameScreen.classList.add('hidden');
+            revealScreen.classList.add('hidden');
+
+            const playerTurnEl = document.getElementById('player-turn');
+            if (playerTurnEl) {
+                playerTurnEl.textContent = `${players[currentPlayerIndex]}, YOUR TURN`;
+            }
+            
+            // Reset reveal
+            isRoleRevealed = false;
+            nextButton.disabled = true;
+            tapInstruction.classList.remove('hidden');
+            roleContentCompact.classList.add('hidden');
+            roleContentCompact.innerHTML = '';
+        }
+
+        function nextPlayer() {
+            currentPlayerIndex++;
+            if (currentPlayerIndex < players.length) {
+                showRoleScreen();
+            } else {
+                // All roles viewed → discussion
+                roleScreen.classList.add('hidden');
+                gameScreen.classList.remove('hidden');
+                
+                // Populate player list
+                const playerListEl = document.getElementById('player-list');
+                if (playerListEl) {
+                    playerListEl.textContent = players.join(' • ');
+                }
+            }
+        }
+
+        function revealSecret() {
+            gameScreen.classList.add('hidden');
+            revealScreen.classList.remove('hidden');
+
+            document.getElementById('reveal-word').innerHTML = 
+                `<div style="margin-bottom:8px; font-size:14px; color:#718096; font-weight:600; text-transform:uppercase;">Secret Word</div><div style="font-size:32px; font-weight:800; color:#667eea;">${secretWord}</div>`;
+            
+            let impostorNames = impostorIndices.map(index => players[index]).join(', ');
+            document.getElementById('reveal-impostor').innerHTML = 
+                `<div style="margin-bottom:8px; font-size:14px; color:#718096; font-weight:600; text-transform:uppercase;">Impostor${impostorIndices.length > 1 ? 's' : ''}</div><div style="font-size:24px; font-weight:700; color:#e53e3e;">${impostorNames}</div><div style="font-size:14px; color:#718096; margin-top:8px;">(${impostorIndices.length} total)</div>`;
+        }
+
+        function resetGame() {
+            revealScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            
+            if (players.length > 0) {
+                document.getElementById('players').value = players.join(', ');
+            }
+            
+            // Reset state
+            players = [];
+            impostorIndices = [];
+            secretWord = '';
+            currentPlayerIndex = 0;
+            isRoleRevealed = false;
+        }
+
+        // ---------- ATTACH START BUTTON LISTENER ----------
+        if (startButton) {
+            startButton.addEventListener('click', startGame);
+        }
+        
+        if (nextButton) {
+            nextButton.addEventListener('click', nextPlayer);
+        }
+        
+        if (revealButton) {
+            revealButton.addEventListener('click', revealSecret);
+        }
+        
+        if (newGameButton) {
+            newGameButton.addEventListener('click', resetGame);
+        }
+
+        // Pre-fill
+        window.addEventListener('load', function() {
+            document.getElementById('players').value = 'Alice, Bob, Charlie, Diana';
+            console.log('Game ready - no emojis, category fixed');
+        });
+    </script>
+</body>
+</html>
